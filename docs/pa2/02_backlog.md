@@ -1,10 +1,11 @@
 # 2. Product backlog (W5–W10)
 
-Ordered by priority and dependency. Mirrors YouTrack project DIP. Hours are most-likely estimates (see 07_project_plan.md).
+Ordered by priority and dependency. Task board: YouTrack project DIP. Hours are most-likely estimates (see 07_project_plan.md).
 
 | ID | Item | Requirements | Priority | Owner | Sprint | Hours | Depends on |
 |---|---|---|---|---|---|---|---|
 | DIP-16 | PoC: simulation service, finance formulas, anti-tampering tests | FR-05, 07, 08, 09, 12; NFR-04 | Must | Zhalgas | PA2 | done | — |
+| DIP-33 | PA2 package: SRS, standards check, architecture, ADRs, plan, risks | Process | Must | Both | PA2 | done | DIP-16 |
 | DIP-3 | Interviews with 3–5 users, protocol | Evidence (PA1) | Must | Both | S1 | 8 | — |
 | DIP-12 | Supervisor feedback round on PA2 package | Process | Must | Both | S1 | 4 | — |
 | DIP-17 | PostgreSQL schema and migrations (ER v2) | FR-08, 16, 20 | Must | Zhalgas | S1 | 10 | DIP-16 |
