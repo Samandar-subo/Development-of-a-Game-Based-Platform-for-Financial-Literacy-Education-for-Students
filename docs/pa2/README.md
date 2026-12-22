@@ -3,7 +3,7 @@
 | File | Content |
 |---|---|
 | [01_srs.md](01_srs.md) | Software requirements specification: FR-01…FR-20, NFR-01…NFR-10, acceptance tests, change log |
-| [02_backlog.md](02_backlog.md) | Prioritised product backlog (mirrors YouTrack DIP) |
+| [02_backlog.md](02_backlog.md) | Prioritised product backlog (board: YouTrack DIP) |
 | [03_standards_check.md](03_standards_check.md) | ISO/IEC/IEEE 29148, 42010 and national requirements |
 | [04_architecture.md](04_architecture.md) | Architecture description, diagram set, traceability matrix |
 | [adr/](adr/) | ADR-001…ADR-004 |
