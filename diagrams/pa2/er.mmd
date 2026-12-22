@@ -1,0 +1,46 @@
+erDiagram
+    USERS ||--o| PROFILES : has
+    USERS ||--o{ GROUP_MEMBERS : joins
+    GROUPS ||--o{ GROUP_MEMBERS : contains
+    MODULES ||--o{ SCENARIOS : includes
+    SCENARIOS ||--o{ GAME_SESSIONS : started_as
+    USERS ||--o{ GAME_SESSIONS : plays
+    GAME_SESSIONS ||--o{ DECISIONS : records
+    ERROR_CATEGORIES |o--o{ DECISIONS : classifies
+    USERS { uuid id PK
+      text email UK
+      text password_hash
+      text role "student|teacher|admin" }
+    PROFILES { uuid user_id PK,FK
+      int income
+      int expenses
+      int savings
+      int debt }
+    GROUPS { uuid id PK
+      text name
+      uuid teacher_id FK }
+    GROUP_MEMBERS { uuid group_id PK,FK
+      uuid user_id PK,FK }
+    MODULES { text id PK
+      text title }
+    SCENARIOS { text id PK
+      text module_id FK
+      jsonb definition
+      int version }
+    GAME_SESSIONS { uuid id PK
+      uuid user_id FK
+      text scenario_id FK
+      int scenario_version
+      text status
+      text current_step
+      jsonb state
+      timestamptz updated_at }
+    DECISIONS { bigint id PK
+      uuid session_id FK
+      text step_id
+      text option_id
+      text error_category FK
+      jsonb state_after
+      timestamptz created_at }
+    ERROR_CATEGORIES { text code PK
+      text title }

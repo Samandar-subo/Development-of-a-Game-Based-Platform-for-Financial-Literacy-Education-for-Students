@@ -1,0 +1,13 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Active: start (valid profile)
+    Active --> Active: accepted, more steps
+    Active --> Finished: accepted, last step
+    Active --> Abandoned: 30 days idle
+    Finished --> [*]
+    Abandoned --> [*]
+    note right of Active
+      Rejected requests (400 extra field,
+      409 wrong step, 403 other user)
+      do not change the state
+    end note
