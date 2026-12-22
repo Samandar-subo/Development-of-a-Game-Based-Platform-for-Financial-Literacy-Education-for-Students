@@ -1,0 +1,138 @@
+openapi: 3.0.3
+info:
+  title: Financial Literacy Game — simulation API (PoC)
+  version: 0.1.0
+  description: >
+    Proof of concept of the server-side simulation (DIP-16). The client sends only
+    the chosen option; the server returns the recalculated state and feedback.
+    Authentication in the PoC is the X-User-Id header; JWT replaces it in sprint S3.
+servers:
+  - url: http://localhost:3000
+components:
+  securitySchemes:
+    userHeader: { type: apiKey, in: header, name: X-User-Id }
+  schemas:
+    State:
+      type: object
+      properties:
+        balance: { type: integer, example: 45000 }
+        savings: { type: integer, example: 5000 }
+        debt: { type: integer, example: 0 }
+        points: { type: integer, example: 10 }
+    Step:
+      type: object
+      nullable: true
+      properties:
+        id: { type: string, example: phone-repair }
+        text: { type: string }
+        options:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, example: pay-own }
+              label: { type: string }
+    Profile:
+      type: object
+      additionalProperties: false
+      required: [income, expenses, savings, debt]
+      properties:
+        income: { type: integer, minimum: 0, example: 150000 }
+        expenses: { type: integer, minimum: 0, example: 100000 }
+        savings: { type: integer, minimum: 0, example: 0 }
+        debt: { type: integer, minimum: 0, example: 0 }
+    Result:
+      type: object
+      nullable: true
+      properties:
+        state: { $ref: '#/components/schemas/State' }
+        goodDecisions: { type: integer }
+        totalDecisions: { type: integer }
+        errors: { type: array, items: { type: string, example: no_reserve } }
+    Error:
+      type: object
+      properties:
+        error: { type: string, example: only_step_and_option_allowed }
+security:
+  - userHeader: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Liveness check
+      responses: { '200': { description: OK } }
+  /api/v1/scenarios:
+    get:
+      summary: List scenarios
+      responses: { '200': { description: Scenario list }, '401': { description: No user } }
+  /api/v1/sessions:
+    post:
+      summary: Start a game session (FR-4, FR-16)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [scenarioId, profile]
+              properties:
+                scenarioId: { type: string, example: end-of-month }
+                profile: { $ref: '#/components/schemas/Profile' }
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sessionId: { type: string, format: uuid }
+                  state: { $ref: '#/components/schemas/State' }
+                  step: { $ref: '#/components/schemas/Step' }
+        '400': { description: Unknown scenario or extra fields }
+        '422': { description: Invalid profile values }
+  /api/v1/sessions/{id}:
+    get:
+      summary: Resume a session (FR-8)
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Current state, step and result }
+        '403': { description: Session of another user (FR-2) }
+        '404': { description: Not found }
+  /api/v1/sessions/{id}/decisions:
+    post:
+      summary: Submit a choice; the server computes the outcome (FR-7, FR-9, NFR-4)
+      parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [stepId, optionId]
+              properties:
+                stepId: { type: string, example: allocate }
+                optionId: { type: string, example: save-10 }
+      responses:
+        '200':
+          description: Feedback and recalculated state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  feedback:
+                    type: object
+                    properties:
+                      good: { type: boolean }
+                      points: { type: integer }
+                      error: { type: string, nullable: true }
+                      why: { type: string }
+                  state: { $ref: '#/components/schemas/State' }
+                  step: { $ref: '#/components/schemas/Step' }
+                  result: { $ref: '#/components/schemas/Result' }
+        '400': { description: Extra fields (balance, points) or unknown option, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '403': { description: Session of another user }
+        '409': { description: Wrong step (replay) or finished session }
