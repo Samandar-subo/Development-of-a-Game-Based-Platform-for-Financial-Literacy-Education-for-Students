@@ -1,0 +1,60 @@
+{
+  "id": "end-of-month",
+  "module": "budget",
+  "title": "Конец месяца: остаток и резерв",
+  "startStep": "allocate",
+  "steps": {
+    "allocate": {
+      "text": "После обязательных расходов у вас остаётся свободный остаток. Как распределите деньги?",
+      "options": {
+        "spend-all": {
+          "label": "Потрачу всё на развлечения и покупки",
+          "points": -5, "good": false, "error": "no_reserve",
+          "why": "Резерва не осталось. Любая непредвиденная трата в следующем месяце станет долгом.",
+          "effect": { "type": "spend_free" },
+          "next": "phone-repair"
+        },
+        "save-10": {
+          "label": "Отложу 10% на отдельный счёт, остальное оставлю на карте",
+          "points": 10, "good": true,
+          "why": "Резерв растёт, и он отделён от карты, поэтому его проще не трогать.",
+          "effect": { "type": "save_percent_of_free", "percent": 10 },
+          "next": "phone-repair"
+        },
+        "keep-on-card": {
+          "label": "Оставлю всё на карте, разберусь по ходу месяца",
+          "points": 2, "good": false, "error": "no_reserve",
+          "why": "Деньги на карте незаметно тают. Резерв должен лежать на отдельном счёте.",
+          "effect": { "type": "none" },
+          "next": "phone-repair"
+        }
+      }
+    },
+    "phone-repair": {
+      "text": "Сломался телефон. Ремонт стоит 18 000 ₸. Как поступите?",
+      "options": {
+        "pay-own": {
+          "label": "Оплачу из накоплений, а если их нет — с карты",
+          "points": 8, "good": true,
+          "why": "Трата закрыта из своих денег: сначала из резерва, недостающее — с карты.",
+          "effect": { "type": "pay_from_own", "cost": 18000 },
+          "next": null
+        },
+        "micro-loan": {
+          "label": "Возьму микрокредит на 3 месяца под 3% в месяц",
+          "points": -10, "good": false, "error": "unjustified_borrowing",
+          "why": "Микрокредит 3% в месяц на 18 000 ₸ за 3 месяца даёт переплату. Проверьте, нельзя ли обойтись без займа.",
+          "effect": { "type": "micro_loan", "principal": 18000, "monthlyRatePercent": 3, "months": 3 },
+          "next": null
+        },
+        "installment": {
+          "label": "Куплю ремонт в рассрочку «0%» на 6 месяцев",
+          "points": -3, "good": false, "error": "unjustified_borrowing",
+          "why": "«0%» часто означает, что комиссия включена в цену. Сравните полную сумму с ценой за наличные.",
+          "effect": { "type": "add_debt", "amount": 18000 },
+          "next": null
+        }
+      }
+    }
+  }
+}
