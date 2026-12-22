@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor S as Student
+    participant A as Flutter app
+    participant R as REST routes
+    participant SS as Session service
+    participant E as Simulation engine
+    participant F as Finance formulas
+    participant D as PostgreSQL
+    S->>A: taps an option
+    A->>R: POST /sessions/{id}/decisions {stepId, optionId} + JWT
+    R->>R: reject any other field (400)
+    R->>SS: decide(user, session, step, option)
+    SS->>D: load session (owner check, 403)
+    SS->>SS: current step == stepId? else 409
+    SS->>E: applyEffect(state, effect, profile)
+    E->>F: e.g. microLoanInterest(18000, 3%, 3)
+    F-->>E: 1620
+    E-->>SS: new state
+    SS->>D: insert DECISION, update GAME_SESSION (transaction)
+    SS-->>R: feedback, state, next step
+    R-->>A: 200 JSON
+    A-->>S: shows "what happened and why"

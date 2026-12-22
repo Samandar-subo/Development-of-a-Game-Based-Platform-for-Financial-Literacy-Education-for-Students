@@ -1,0 +1,8 @@
+flowchart LR
+    S([Student]) -->|plays scenarios, enters finances| APP[Flutter mobile app]
+    T([Teacher]) -->|views group statistics| APP
+    A([Administrator]) -->|manages users and scenarios| APP
+    APP -->|HTTPS, REST/JSON, JWT| API[Server: Node.js / Express]
+    API --> DB[(PostgreSQL)]
+    API -->|CSV export| CSV[/Group report CSV/]
+    API -.->|scenario content, reviewed formulas| C([Finance consultant])

@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph Phone[Student / teacher phone: Android or iOS]
+      APK[Flutter app]
+    end
+    subgraph Host[Test server: Linux VM, Docker Compose]
+      RP[Reverse proxy, TLS - Caddy]
+      subgraph C1[container: api]
+        NODE[Node.js 22 + Express]
+      end
+      subgraph C2[container: db]
+        PG[(PostgreSQL 16)]
+        VOL[(volume pgdata)]
+      end
+    end
+    GH[GitHub repository + Actions CI]
+    APK -->|HTTPS 443| RP -->|HTTP 3000| NODE -->|TCP 5432| PG
+    PG --- VOL
+    GH -.->|tests on every PR| NODE

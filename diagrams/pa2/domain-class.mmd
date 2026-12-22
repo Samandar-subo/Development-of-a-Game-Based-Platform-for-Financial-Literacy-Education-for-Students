@@ -1,0 +1,67 @@
+classDiagram
+    class User {
+      +UUID id
+      +string email
+      +string passwordHash
+      +Role role
+    }
+    class Profile {
+      +int income
+      +int expenses
+      +int savings
+      +int debt
+      +free() int
+      +reserveTarget() int
+    }
+    class Group {
+      +UUID id
+      +string name
+    }
+    class Scenario {
+      +string id
+      +Module module
+      +string startStep
+      +int version
+    }
+    class Step {
+      +string id
+      +string text
+    }
+    class Option {
+      +string id
+      +string label
+      +int points
+      +bool good
+      +string why
+      +ErrorCategory error
+    }
+    class Effect {
+      <<interface>>
+      +apply(State, Profile) State
+    }
+    class GameSession {
+      +UUID id
+      +Status status
+      +string currentStep
+      +decide(stepId, optionId) Decision
+    }
+    class Decision {
+      +string stepId
+      +string optionId
+      +State stateAfter
+    }
+    class State {
+      +int balance
+      +int savings
+      +int debt
+      +int points
+    }
+    User "1" --> "1" Profile
+    User "*" -- "*" Group : member
+    Scenario "1" *-- "1..*" Step
+    Step "1" *-- "2..*" Option
+    Option "1" --> "1" Effect
+    User "1" --> "*" GameSession
+    GameSession "*" --> "1" Scenario
+    GameSession "1" *-- "*" Decision
+    GameSession --> State

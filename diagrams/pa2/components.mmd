@@ -1,0 +1,29 @@
+flowchart LR
+    subgraph Client[Flutter client]
+      UI[Screens and widgets]
+      ST[State management]
+      APIC[API client]
+      TOK[Secure token storage]
+    end
+    subgraph Server[Node.js / Express server]
+      RT[REST routes + validation]
+      AUTH[Auth and RBAC]
+      SES[Session service]
+      SIM[Simulation engine]
+      FIN[Finance formulas]
+      SCN[Scenario repository]
+      ANA[Analytics / Teacher Mode]
+      EXP[CSV export]
+    end
+    DB[(PostgreSQL)]
+    UI --> ST --> APIC
+    APIC --- TOK
+    APIC -->|HTTPS JSON| RT
+    RT --> AUTH
+    RT --> SES --> SIM --> FIN
+    SIM --> SCN
+    RT --> ANA --> EXP
+    AUTH --> DB
+    SES --> DB
+    SCN --> DB
+    ANA --> DB
