@@ -24,9 +24,9 @@ Not in the PoC (planned): PostgreSQL storage (in-memory `Map` now), JWT and role
 ```bash
 cd src/server
 npm ci
-npm test              # 28 tests
+npm test              # 29 tests
 npm run coverage      # coverage report
-npm start             # http://localhost:3000
+npm start             # http://localhost:3000 (demo page)
 node scripts/measure-latency.js 50 40
 ```
 

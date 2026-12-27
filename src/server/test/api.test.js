@@ -148,3 +148,13 @@ describe('access and resume (FR-2, FR-8)', () => {
     expect(r.body).toEqual([{ id: 'end-of-month', module: 'budget', title: expect.any(String) }]);
   });
 });
+
+describe('demo page (MTR)', () => {
+  test('is served without a user and does not open the API', async () => {
+    const app = createApp();
+    const page = await request(app).get('/');
+    expect(page.status).toBe(200);
+    expect(page.text).toContain('Конец месяца');
+    expect((await request(app).get('/api/v1/scenarios')).status).toBe(401);
+  });
+});
