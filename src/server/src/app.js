@@ -21,6 +21,7 @@ function loadScenarios(dir = path.join(__dirname, '..', 'scenarios')) {
 function createApp({ scenarios = loadScenarios(), store = new Map() } = {}) {
   const app = express();
   app.use(express.json({ limit: '10kb' }));
+  app.use(express.static(path.join(__dirname, '..', 'public'))); // demo page (MTR)
 
   // Stand-in for authentication: every API call must name its user.
   app.use('/api', (req, res, next) => {
